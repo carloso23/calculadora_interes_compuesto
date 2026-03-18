@@ -488,6 +488,16 @@
     .chart-header { flex-direction: column; align-items: flex-start; }
   }
 
+  /* Footer */
+  .footer {
+    max-width: 860px;
+    margin: 1.5rem auto 0;
+    padding: 0 0.5rem;
+    text-align: right;
+    color: var(--text3);
+    font-size: 0.85rem;
+  }
+
   /* Animate in */
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(16px); }
