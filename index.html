@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Interés Compuesto</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>Interés<br><em>Compuesto</em></h1>
+      <p>Visualiza cómo crece tu dinero en el tiempo. Tu futuro empieza hoy.</p>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+      <span class="icon" id="themeIcon">🌙</span>
+      <span id="themeLabel">Modo claro</span>
+    </button>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card highlight">
+      <div class="stat-label">Capital final</div>
+      <div class="stat-value green" id="s-final">—</div>
+      <div class="stat-sub" id="s-sub-final">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Intereses ganados</div>
+      <div class="stat-value blue" id="s-interest">—</div>
+      <div class="stat-sub" id="s-sub-interest">del total es rentabilidad</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Multiplicador</div>
+      <div class="stat-value" id="s-mult">—</div>
+      <div class="stat-sub" id="s-sub-mult">veces lo invertido</div>
+    </div>
+    <div class="stat-card">
+        <button class="chip" onclick="copyResults()">Copiar Resultados</button>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="main-card">
+    <div class="section-title">Parámetros</div>
+    <div class="sliders-grid">
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-label">Capital inicial</span>
+          <span class="slider-val" id="lbl-p">S/ 10,000</span>
+        </div>
+        <input type="range" id="sl-p" min="1000" max="200000" step="1000" value="10000" oninput="update()">
+        <div class="slider-ticks"><span>S/ 1k</span><span>S/ 100k</span><span>S/ 200k</span></div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-label">Tasa de interés anual</span>
+          <span class="slider-val" id="lbl-r">8%</span>
+        </div>
+        <input type="range" id="sl-r" min="1" max="30" step="0.5" value="8" oninput="update()">
+        <div class="slider-ticks"><span>1%</span><span>15%</span><span>30%</span></div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-label">Plazo</span>
+          <span class="slider-val" id="lbl-y">20 años</span>
+        </div>
+        <input type="range" id="sl-y" min="1" max="40" step="1" value="20" oninput="update()">
+        <div class="slider-ticks"><span>1 año</span><span>20 años</span><span>40 años</span></div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="slider-label">Aporte mensual</span>
+          <span class="slider-val" id="lbl-c">S/ 0</span>
+        </div>
+        <input type="range" id="sl-c" min="0" max="5000" step="50" value="0" oninput="update()">
+        <div class="slider-ticks"><span>S/ 0</span><span>S/ 2,500</span><span>S/ 5,000</span></div>
+      </div>
+
+    </div>
+
+    <!-- Frequency -->
+    <div class="freq-row">
+      <span class="freq-label">Capitalización:</span>
+      <button class="chip active" id="chip-anual" onclick="setFreq('anual')">Anual</button>
+      <button class="chip" id="chip-mensual" onclick="setFreq('mensual')">Mensual</button>
+      <button class="chip" id="chip-diario" onclick="setFreq('diario')">Diaria</button>
+    </div>
+
+    <!-- Progress decomposition -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Desglose de tu capital final</span>
+        <span id="prog-pct">—</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-labels">
+        <span id="prog-left">Lo que aportaste</span>
+        <span id="prog-right">Lo que generó el interés</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="section-title" style="margin-bottom: 0;">Visualización</div>
+      </div>
+      <div class="view-tabs">
+        <button class="tab active" id="tab-acum" onclick="setView('acum')">Acumulado</button>
+        <button class="tab" id="tab-anual" onclick="setView('anual')">Por año</button>
+        <button class="tab" id="tab-comp" onclick="setView('comp')">vs Simple</button>
+      </div>
+        <button class="chip" onclick="downloadChart()">Descargar Gráfico</button>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="hover-badge" id="hover-info">Mueve el cursor sobre el gráfico para ver detalles</div>
+
+    <!-- Formula -->
+    <div class="formula-strip">
+      <span class="label">Fórmula</span>
+      <code id="formula-display">A = P × (1 + r)^t</code>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
