@@ -318,14 +318,7 @@
 
   .chip:hover { color: var(--text); border-color: var(--accent); }
 
-  .chip.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #0d0f14;
-    font-weight: 600;
-  }
 
-  [data-theme="light"] .chip.active { color: #fff; }
 
   /* Chart section */
   .chart-card {
@@ -442,41 +435,66 @@
     border-radius: 6px;
   }
 
-  /* Progress bar showing interest % */
-  .progress-wrap {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
+  /* Decomposition section */
+  .decomposition-wrap {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--border);
   }
-
-  .progress-label {
+  
+  .decomposition-row {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    color: var(--text2);
-    margin-bottom: 8px;
-  }
-
-  .progress-track {
-    height: 8px;
+    justify-content: space-around;
+    align-items: center;
     background: var(--surface2);
-    border-radius: 100px;
-    overflow: hidden;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
   }
-
-  .progress-fill {
-    height: 100%;
-    border-radius: 100px;
-    background: linear-gradient(90deg, var(--accent), var(--blue));
-    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  
+  .decomposition-item {
+    text-align: center;
   }
-
-  .progress-labels {
+  
+  .item-header {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.7rem;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text2);
+    margin-bottom: 0.5rem;
+  }
+  
+  .item-header .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  
+  .dot.contributed {
+    background-color: var(--text3);
+  }
+  
+  .dot.interest {
+    background-color: var(--accent);
+  }
+  
+  .item-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  
+  .item-pct {
+    font-size: 0.9rem;
     color: var(--text3);
-    margin-top: 4px;
+  }
+  
+  .decomposition-separator {
+    width: 1px;
+    height: 50px;
+    background-color: var(--border);
   }
 
   /* Responsive */

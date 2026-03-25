@@ -2,6 +2,7 @@ let freq = 'anual';
 let view = 'acum';
 let chart;
 let isDark = true;
+let legendItems = [];
 
 const DARK = {
   gridColor: 'rgba(255,255,255,0.06)',
@@ -26,13 +27,6 @@ function toggleTheme() {
   update();
 }
 
-function setFreq(f) {
-  freq = f;
-  ['anual','mensual','diario'].forEach(id => {
-    document.getElementById('chip-' + id).classList.toggle('active', id === f);
-  });
-  update();
-}
 
 function setView(v) {
   view = v;
@@ -112,15 +106,17 @@ function update() {
   document.getElementById('s-final').textContent = fmt(final);
   document.getElementById('s-sub-final').textContent = `en ${years} año${years>1?'s':''}`;
   document.getElementById('s-interest').textContent = '+' + fmt(inter);
-  document.getElementById('s-sub-interest').textContent = `${pct}% del total es rentabilidad`;
+  document.getElementById('s-sub-interest').textContent = `${pct}% del monto final es ganancia`;
   document.getElementById('s-mult').textContent = mult + 'x';
 
   // Progress bar
   const interestPct = Math.round((inter / final) * 100);
-  document.getElementById('prog-fill').style.width = interestPct + '%';
-  document.getElementById('prog-pct').textContent = `${100 - interestPct}% aportado · ${interestPct}% intereses`;
-  document.getElementById('prog-left').textContent = fmt(inv);
-  document.getElementById('prog-right').textContent = fmt(inter);
+  const investedPct = 100 - interestPct;
+
+  document.getElementById('dec-invested').textContent = fmt(inv);
+  document.getElementById('dec-invested-pct').textContent = `${investedPct}%`;
+  document.getElementById('dec-interest').textContent = fmt(inter);
+  document.getElementById('dec-interest-pct').textContent = `${interestPct}%`;
 
   // Formula display
   const freqStr = n === 1 ? '' : `/${n}`;
@@ -135,7 +131,7 @@ function update() {
 }
 
 function renderChart(d, theme) {
-  let datasets, legendItems;
+  let datasets;
   const accent   = isDark ? '#00d68f' : '#009e6a';
   const accentBg = isDark ? 'rgba(0,214,143,0.10)' : 'rgba(0,158,106,0.08)';
   const blue     = isDark ? '#4a9eff' : '#2563eb';
@@ -146,20 +142,20 @@ function renderChart(d, theme) {
 
   if (view === 'acum') {
     datasets = [
-      { label: 'Capital total', data: d.totals,
+      { label: 'Monto final', data: d.totals,
         borderColor: accent, backgroundColor: accentBg,
         fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
-      { label: 'Intereses acumulados', data: d.interests,
+      { label: 'Ganancia acumulada', data: d.interests,
         borderColor: blue, backgroundColor: blueBg,
         fill: true, tension: 0.35, pointRadius: 0, borderWidth: 1.5, borderDash: [0] },
-      { label: 'Total aportado', data: d.invested,
+      { label: 'Dinero aportado', data: d.invested,
         borderColor: soft, backgroundColor: 'transparent',
         fill: false, tension: 0, pointRadius: 0, borderWidth: 1.5, borderDash: [5,4] },
     ];
     legendItems = [
-      { color: accent, label: 'Capital total' },
-      { color: blue,   label: 'Intereses acumulados' },
-      { color: soft,   label: 'Total aportado' },
+      { color: accent, label: 'Monto final' },
+      { color: blue,   label: 'Ganancia acumulada' },
+      { color: soft,   label: 'Dinero aportado' },
     ];
   } else if (view === 'anual') {
     const max = Math.max(...d.annualGrowth);
@@ -179,16 +175,16 @@ function renderChart(d, theme) {
     legendItems = [{ color: accent, label: 'Ganancia generada cada año (crece exponencialmente)' }];
   } else {
     datasets = [
-      { label: 'Interés compuesto', data: d.totals,
+      { label: 'Con interés compuesto', data: d.totals,
         borderColor: accent, backgroundColor: accentBg,
         fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2.5 },
-      { label: 'Interés simple', data: d.simple,
+      { label: 'Con interés simple', data: d.simple,
         borderColor: coral, backgroundColor: coralBg,
         fill: true, tension: 0, pointRadius: 0, borderWidth: 1.5, borderDash: [6,4] },
     ];
     legendItems = [
-      { color: accent, label: 'Interés compuesto' },
-      { color: coral,  label: 'Interés simple' },
+      { color: accent, label: 'Con interés compuesto' },
+      { color: coral,  label: 'Con interés simple' },
     ];
   }
 
@@ -252,7 +248,7 @@ function copyResults() {
     const interest = document.getElementById('s-interest').textContent;
     const mult = document.getElementById('s-mult').textContent;
 
-    const text = `Capital final: ${final}\nIntereses ganados: ${interest}\nMultiplicador: ${mult}`;
+    const text = `Monto final: ${final}\nGanancia total: ${interest}\nCuánto se multiplicó: ${mult}`;
 
     navigator.clipboard.writeText(text).then(() => {
         alert('Resultados copiados al portapapeles');
@@ -260,8 +256,33 @@ function copyResults() {
 }
 
 function downloadChart() {
+    const chartCanvas = document.getElementById('chart');
+    const legendHeight = (legendItems.length * 20) + 30;
+    const newCanvas = document.createElement('canvas');
+    const ctx = newCanvas.getContext('2d');
+
+    newCanvas.width = chartCanvas.width;
+    newCanvas.height = chartCanvas.height + legendHeight;
+
+    ctx.fillStyle = isDark ? '#161920' : '#ffffff';
+    ctx.fillRect(0, 0, newCanvas.width, newCanvas.height);
+    ctx.drawImage(chartCanvas, 0, 0);
+
+    const legendY = chartCanvas.height + 20;
+    ctx.font = "13px 'Outfit', sans-serif";
+    ctx.fillStyle = isDark ? '#f0f2f7' : '#111827';
+    let xPos = 30;
+
+    legendItems.forEach(item => {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(xPos, legendY, 12, 12);
+        ctx.fillStyle = isDark ? '#f0f2f7' : '#111827';
+        ctx.fillText(item.label, xPos + 20, legendY + 10);
+        xPos += ctx.measureText(item.label).width + 50;
+    });
+
     const a = document.createElement('a');
-    a.href = chart.toBase64Image();
+    a.href = newCanvas.toDataURL('image/png');
     a.download = 'grafico_interes_compuesto.png';
     a.click();
 }

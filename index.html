@@ -15,8 +15,8 @@
   <!-- Header -->
   <header>
     <div class="header-left">
-      <h1>Interés<br><em>Compuesto</em></h1>
-      <p>Visualiza cómo crece tu dinero en el tiempo. Tu futuro empieza hoy.</p>
+      <h1>Interés<em> Compuesto</em></h1>
+      <p>Tu futuro empieza hoy.</p>
     </div>
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
       <span class="icon" id="themeIcon">🌙</span>
@@ -27,22 +27,19 @@
   <!-- Stats -->
   <div class="stats-grid">
     <div class="stat-card highlight">
-      <div class="stat-label">Capital final</div>
+      <div class="stat-label">Monto final</div>
       <div class="stat-value green" id="s-final">—</div>
       <div class="stat-sub" id="s-sub-final">—</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Intereses ganados</div>
+      <div class="stat-label">Ganancia</div>
       <div class="stat-value blue" id="s-interest">—</div>
-      <div class="stat-sub" id="s-sub-interest">del total es rentabilidad</div>
+      <div class="stat-sub" id="s-sub-interest">del monto final es ganancia</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Multiplicador</div>
+      <div class="stat-label">Cuánto se multiplicó</div>
       <div class="stat-value" id="s-mult">—</div>
-      <div class="stat-sub" id="s-sub-mult">veces lo invertido</div>
-    </div>
-    <div class="stat-card">
-        <button class="chip" onclick="copyResults()">Copiar Resultados</button>
+      <div class="stat-sub" id="s-sub-mult">veces lo aportado</div>
     </div>
   </div>
 
@@ -53,7 +50,7 @@
 
       <div class="slider-group">
         <div class="slider-header">
-          <span class="slider-label">Capital inicial</span>
+          <span class="slider-label">Monto inicial</span>
           <span class="slider-val" id="lbl-p">S/ 10,000</span>
         </div>
         <input type="range" id="sl-p" min="1000" max="200000" step="1000" value="10000" oninput="update()">
@@ -62,7 +59,7 @@
 
       <div class="slider-group">
         <div class="slider-header">
-          <span class="slider-label">Tasa de interés anual</span>
+          <span class="slider-label">Interés anual</span>
           <span class="slider-val" id="lbl-r">8%</span>
         </div>
         <input type="range" id="sl-r" min="1" max="30" step="0.5" value="8" oninput="update()">
@@ -71,7 +68,7 @@
 
       <div class="slider-group">
         <div class="slider-header">
-          <span class="slider-label">Plazo</span>
+          <span class="slider-label">Tiempo (años)</span>
           <span class="slider-val" id="lbl-y">20 años</span>
         </div>
         <input type="range" id="sl-y" min="1" max="40" step="1" value="20" oninput="update()">
@@ -89,27 +86,28 @@
 
     </div>
 
-    <!-- Frequency -->
-    <div class="freq-row">
-      <span class="freq-label">Capitalización:</span>
-      <button class="chip active" id="chip-anual" onclick="setFreq('anual')">Anual</button>
-      <button class="chip" id="chip-mensual" onclick="setFreq('mensual')">Mensual</button>
-      <button class="chip" id="chip-diario" onclick="setFreq('diario')">Diaria</button>
-    </div>
-
     <!-- Progress decomposition -->
-    <div class="progress-wrap">
-      <div class="progress-label">
-        <span>Desglose de tu capital final</span>
-        <span id="prog-pct">—</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="prog-fill" style="width: 0%"></div>
-      </div>
-      <div class="progress-labels">
-        <span id="prog-left">Lo que aportaste</span>
-        <span id="prog-right">Lo que generó el interés</span>
-      </div>
+    <div class="decomposition-wrap">
+        <div class="section-title">Desglose del monto final</div>
+        <div class="decomposition-row">
+            <div class="decomposition-item">
+                <div class="item-header">
+                    <div class="dot contributed"></div>
+                    <span>Dinero Aportado</span>
+                </div>
+                <div class="item-value" id="dec-invested">S/ 0</div>
+                <div class="item-pct" id="dec-invested-pct">0%</div>
+            </div>
+            <div class="decomposition-separator"></div>
+            <div class="decomposition-item">
+                <div class="item-header">
+                    <div class="dot interest"></div>
+                    <span>Ganancia</span>
+                </div>
+                <div class="item-value" id="dec-interest">S/ 0</div>
+                <div class="item-pct" id="dec-interest-pct">0%</div>
+            </div>
+        </div>
     </div>
 
   </div>
